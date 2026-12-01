@@ -1,0 +1,30 @@
+{
+  "extends": "@vue/tsconfig/tsconfig.dom.json",
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "types": ["vite/client", "node"],
+    "noEmit": true,
+    "allowArbitraryExtensions": true,
+    "paths": {
+      "@/*": ["./src/*"],
+      "#/*": ["./src/Server/*"]
+    },
+
+    /* Linting */
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "erasableSyntaxOnly": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": [
+    "src/main.ts",
+    "src/App/**/*.ts",
+    "src/App/**/*.vue",
+    "src/Comps/**/*.ts",
+    "src/Comps/**/*.vue",
+    "src/UI/**/*.ts",
+    "src/UI/**/*.vue",
+    "src/Funs/**/*.ts",
+    "src/Utils/**/*.ts"
+  ]
+}
