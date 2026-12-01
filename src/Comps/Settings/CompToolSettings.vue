@@ -35,62 +35,35 @@ function submitAddTool() {
 }
 
 function toolIcon(id: string) {
-  if (id === 'read_chat') return '◷'
-  if (id.includes('file')) return '▤'
-  if (id === 'web_search' || id === 'fetch_url') return '⌕'
-  if (id === 'open_browser') return '↗'
-  if (id.includes('memory')) return '◉'
-  return '⌘'
+  if (id === 'read_chat') return 'history'
+  if (id.includes('file')) return 'description'
+  if (id === 'web_search' || id === 'fetch_url') return 'travel_explore'
+  if (id === 'open_browser') return 'open_in_new'
+  if (id.includes('memory')) return 'psychology'
+  return 'terminal'
 }
 </script>
 
 <template>
-  <div>
-    <div class="mb-5 flex items-center gap-3 max-[430px]:items-start">
-      <span
-        class="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[var(--accent-soft)] text-[16px] text-[var(--accent)]"
-      >
-        ◇
-      </span>
-      <div>
-        <h3 class="m-0 mb-0.5 font-[family-name:var(--display)] text-[14px] font-bold text-[var(--ink)]">
-          Tool collection
-        </h3>
-        <p class="m-0 text-[11.5px] leading-snug text-[var(--muted)]">
-          Choose which capabilities the assistant can request.
-        </p>
-      </div>
-      <button
-        type="button"
-        class="ml-auto cursor-pointer border-0 bg-transparent py-1 text-[11.5px] font-medium text-[var(--accent)] hover:underline"
-        @click="showAddForm = !showAddForm"
-      >
-        {{ showAddForm ? 'Cancel' : '＋ Add tool' }}
-      </button>
+  <div class="flex flex-col gap-3">
+    <div class="flex items-center justify-between">
+      <p class="m-0 text-xs text-muted">Choose which capabilities the assistant can request.</p>
+      <UButton mode="outline" :icon="showAddForm ? 'close' : 'add'" @click="showAddForm = !showAddForm">
+        {{ showAddForm ? 'Cancel' : 'Add tool' }}
+      </UButton>
     </div>
 
     <div
       v-if="showAddForm"
-      class="mb-3 flex flex-col gap-2 rounded-lg border border-[var(--line)] bg-[var(--canvas)] p-3"
+      class="flex flex-col gap-2.5 rounded-panel border border-border bg-background p-3"
     >
-      <UInput v-model="newName" compact placeholder="Tool name (e.g. Run tests)" aria-label="New tool name" />
-      <UInput
-        v-model="newDescription"
-        compact
-        placeholder="Description for the model (what does this tool do?)"
-        aria-label="New tool description"
-      />
-      <UInput
-        v-model="newCommand"
-        compact
-        placeholder="Optional PowerShell command template (use {{input}})"
-        aria-label="Optional tool command"
-      />
+      <UInput v-model="newName" mini placeholder="Tool name (e.g. Run tests)" />
+      <UInput v-model="newDescription" mini placeholder="Description for the model (what does this tool do?)" />
+      <UInput v-model="newCommand" mini placeholder="Optional PowerShell command template (use {{input}})" />
       <div class="flex justify-end gap-2 pt-1">
-        <UButton size="sm" variant="secondary" @click="showAddForm = false">Cancel</UButton>
+        <UButton mode="secondary" @click="showAddForm = false">Cancel</UButton>
         <UButton
-          size="sm"
-          variant="primary"
+          mode="primary"
           :disabled="!newName.trim() || !newDescription.trim()"
           @click="submitAddTool"
         >
@@ -102,30 +75,28 @@ function toolIcon(id: string) {
     <div
       v-for="tool in tools"
       :key="tool.id"
-      class="mb-2 flex items-center gap-3 rounded-lg border border-[var(--line)] px-3 py-2.5"
+      class="flex items-center gap-3 rounded-panel border border-border bg-surface px-3 py-2.5"
     >
-      <div
-        class="grid h-7 w-7 shrink-0 place-items-center rounded-md bg-[var(--accent-soft)] text-[14px] text-[var(--accent)]"
-      >
-        {{ toolIcon(tool.id) }}
+      <div class="grid size-8 shrink-0 place-items-center rounded-control bg-primary-light text-primary">
+        <span class="material-icons text-base">{{ toolIcon(tool.id) }}</span>
       </div>
       <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-2 text-[12px] font-semibold text-[var(--ink)]">
+        <div class="flex items-center gap-2 text-xs font-semibold text-foreground">
           <span>{{ tool.name }}</span>
           <UBadge v-if="tool.builtIn" tone="neutral">BUILT IN</UBadge>
         </div>
-        <p class="my-0.5 text-[11px] leading-snug text-[var(--muted)]">{{ tool.description }}</p>
-        <span class="font-[family-name:var(--mono)] text-[10px] text-[var(--muted)]">{{ tool.id }}</span>
+        <p class="my-0.5 text-xs leading-snug text-muted">{{ tool.description }}</p>
+        <span class="font-[family-name:var(--mono)] text-[10px] text-subtle">{{ tool.id }}</span>
       </div>
 
       <button
         v-if="!tool.builtIn"
         type="button"
         :aria-label="`Remove ${tool.name}`"
-        class="ml-auto cursor-pointer border-0 bg-transparent text-[17px] text-[var(--muted)] hover:text-[#c24652]"
+        class="flex size-7 cursor-pointer items-center justify-center rounded-control text-muted hover:bg-secondary hover:text-danger"
         @click="emit('removeTool', tool)"
       >
-        ×
+        <span class="material-icons text-base">delete_outline</span>
       </button>
 
       <USwitch
@@ -135,9 +106,9 @@ function toolIcon(id: string) {
       />
     </div>
 
-    <div class="mt-3 flex gap-2.5 rounded-lg border border-[#ebd8b5] bg-[#fdfaf3] p-3 text-[#7a643c]">
-      <span class="shrink-0 text-[13px] text-[#c39c52]">⌑</span>
-      <p class="m-0 text-[11px] leading-relaxed">
+    <div class="flex gap-2.5 rounded-panel border border-amber-300 bg-amber-50/70 p-3 text-xs text-amber-900">
+      <span class="material-icons shrink-0 text-base text-amber-600">shield</span>
+      <p class="m-0 leading-relaxed">
         <strong>Safety first.</strong> Command execution and file deletion are never automatically approved for destructive or sensitive operations.
       </p>
     </div>

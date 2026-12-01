@@ -116,59 +116,54 @@ defineExpose({ scrollToLatest, focusComposer })
 
 <template>
   <main
-    class="relative flex min-w-0 flex-1 flex-col bg-[var(--surface)]"
+    class="relative flex min-w-0 flex-1 flex-col bg-surface"
     @dragover="onDragOver"
     @dragleave="onDragLeave"
     @drop="onDrop"
   >
     <div
       v-if="isDragging"
-      class="pointer-events-none absolute inset-3 z-20 grid place-items-center rounded-xl border-2 border-dashed border-[var(--accent)] bg-[color-mix(in_srgb,var(--accent-soft)_85%,transparent)]"
+      class="pointer-events-none absolute inset-3 z-20 grid place-items-center rounded-panel border-2 border-dashed border-primary bg-primary-light/90"
     >
-      <div class="rounded-lg border border-[var(--accent)] bg-[var(--surface)] px-5 py-3 text-center shadow-sm">
-        <div class="text-[13px] font-semibold text-[var(--ink)]">Drop files to attach</div>
-        <div class="mt-0.5 text-[11px] text-[var(--muted)]">Supports PNG/images, text/code, and binary files</div>
+      <div class="rounded-panel border border-primary bg-surface px-6 py-4 text-center shadow-floating">
+        <div class="text-sm font-semibold text-foreground">Drop files to attach</div>
+        <div class="mt-0.5 text-xs text-muted">Supports PNG/images, text/code, and binary files</div>
       </div>
     </div>
 
     <header
-      class="z-[1] flex h-[56px] shrink-0 items-center justify-between border-b border-[var(--line)] bg-[var(--surface)] px-7 max-md:px-4"
+      class="z-[1] flex h-12 shrink-0 items-center justify-between border-b border-border bg-surface px-5 max-md:px-4"
     >
       <div class="flex min-w-0 items-center gap-2">
-        <UIconButton
-          v-if="!sidebarOpen"
-          aria-label="Open sidebar"
-          class="-ml-2"
-          @click="emit('openSidebar')"
-        >
-          ☰
+        <UIconButton v-if="!sidebarOpen" aria-label="Open sidebar" @click="emit('openSidebar')">
+          <span class="material-icons text-[18px]">menu</span>
         </UIconButton>
-        <span class="whitespace-nowrap text-[12px] text-[var(--muted)] max-md:hidden">
+        <span class="whitespace-nowrap text-xs text-muted max-md:hidden">
           Workspace <span class="px-1 opacity-50">/</span>
         </span>
-        <span class="max-w-[360px] max-md:max-w-[46vw] truncate text-[12.5px] font-semibold text-[var(--ink)]">
+        <span class="max-w-[360px] max-md:max-w-[46vw] truncate text-xs font-semibold text-foreground">
           {{ currentChat?.title || 'New conversation' }}
         </span>
         <button
           v-if="currentChat"
           type="button"
           title="Copy chat ID"
-          class="max-md:hidden shrink-0 cursor-pointer rounded border border-[var(--line)] bg-[var(--canvas)] px-1.5 py-0.5 font-[family-name:var(--mono)] text-[10px] text-[var(--muted)] hover:border-[var(--accent)] hover:text-[var(--accent)]"
+          class="max-md:hidden shrink-0 cursor-pointer rounded border border-border bg-background px-1.5 py-0.5 font-[family-name:var(--mono)] text-[10px] leading-none text-muted hover:border-primary hover:text-primary"
           @click="emit('copyChatId')"
         >
           #{{ currentChat.id.slice(0, 8) }}
         </button>
       </div>
 
-      <div class="flex items-center gap-3">
+      <div class="flex items-center gap-2">
         <span
-          class="flex items-center gap-1.5 rounded-full border border-[var(--line)] bg-[var(--canvas)] px-2.5 py-1 text-[11px] text-[var(--muted)] max-md:px-2 max-md:text-[0px]"
+          class="flex items-center gap-1.5 rounded-full border border-border bg-background px-2.5 py-1 text-[11px] leading-none text-muted max-md:px-2 max-md:text-[0px]"
         >
-          <span class="inline-block h-2 w-2 shrink-0 rounded-full bg-[#3f9465]" />
+          <span class="inline-block size-1.5 shrink-0 rounded-full bg-emerald-500" />
           Local workspace
         </span>
-        <UIconButton aria-label="Settings" class="text-[16px]" @click="emit('openSettings')">
-          ⚙
+        <UIconButton aria-label="Settings" @click="emit('openSettings')">
+          <span class="material-icons text-[18px]">settings</span>
         </UIconButton>
       </div>
     </header>
@@ -177,72 +172,69 @@ defineExpose({ scrollToLatest, focusComposer })
       v-if="!messages.length"
       class="flex flex-1 flex-col items-center justify-center overflow-y-auto px-5 pt-8 pb-3 text-center max-md:px-4 max-md:py-6"
     >
-      <div class="mb-4 flex items-center gap-2 text-[10.5px] font-bold tracking-[0.14em] text-[var(--muted)]">
-        <span class="text-[14px] text-[var(--accent)]">✳</span>
-        YOUR THOUGHT PARTNER
+      <div class="mb-4 flex items-center gap-2 text-xs font-semibold tracking-widest uppercase text-muted">
+        <span class="material-icons text-base text-primary">auto_awesome</span>
+        Your Thought Partner
       </div>
 
       <h1
-        class="m-0 font-[family-name:var(--display)] text-[clamp(30px,3.8vw,44px)] font-semibold leading-[1.2] tracking-[-1.6px] text-[var(--ink)]"
+        class="m-0 text-[clamp(30px,3.8vw,44px)] font-semibold leading-tight tracking-tight text-foreground"
       >
-        A little more <span class="text-[var(--accent)]">clarity.</span><br />
-        A lot more <span class="text-[var(--accent)]">possibility.</span>
+        A little more <span class="text-primary">clarity.</span><br />
+        A lot more <span class="text-primary">possibility.</span>
       </h1>
 
-      <p class="mt-3.5 mb-7 text-[13px] leading-relaxed text-[var(--muted)]">
+      <p class="mt-3.5 mb-7 text-sm leading-relaxed text-muted">
         A crisp local workspace to think, inspect media, create files, and search the web.<br />
         What would you like to work on?
       </p>
 
-      <div class="grid w-[min(100%,660px)] max-md:max-w-[420px] grid-cols-3 max-md:grid-cols-1 gap-3 max-md:gap-2">
+      <div class="grid w-[min(100%,680px)] max-md:max-w-[420px] grid-cols-3 max-md:grid-cols-1 gap-3 max-md:gap-2">
         <button
           type="button"
-          class="relative flex min-h-[110px] max-md:min-h-[74px] cursor-pointer flex-col items-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent-soft)_35%,var(--surface))]"
+          class="relative flex min-h-[112px] max-md:min-h-[76px] cursor-pointer flex-col items-start rounded-panel border border-border bg-surface px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-text shadow-panel transition-colors hover:border-primary hover:bg-primary-light/40"
           @click="pickSuggestion('Help me make sense of an idea I have')"
         >
           <span
-            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid h-6 w-6 place-items-center rounded-md bg-[#f0ebff] text-[13px] text-[#7c53d6]"
+            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid size-7 place-items-center rounded-control bg-primary-light text-primary"
           >
-            ✳
+            <span class="material-icons text-base">lightbulb</span>
           </span>
-          <strong class="mb-1 text-[12px] font-semibold">Explore an idea</strong>
-          <span class="text-[11px] text-[var(--muted)]">Start with a thought, see where it goes</span>
-          <span class="absolute top-3.5 right-3 text-[13px] text-[var(--muted)]">↗</span>
+          <strong class="mb-1 text-xs font-semibold text-foreground">Explore an idea</strong>
+          <span class="text-xs text-muted">Start with a thought, see where it goes</span>
         </button>
 
         <button
           type="button"
-          class="relative flex min-h-[110px] max-md:min-h-[74px] cursor-pointer flex-col items-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent-soft)_35%,var(--surface))]"
+          class="relative flex min-h-[112px] max-md:min-h-[76px] cursor-pointer flex-col items-start rounded-panel border border-border bg-surface px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-text shadow-panel transition-colors hover:border-primary hover:bg-primary-light/40"
           @click="pickSuggestion('Create an HTML page and open it in the browser about ')"
         >
           <span
-            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid h-6 w-6 place-items-center rounded-md bg-[#e7f4ec] text-[13px] text-[#3a8d5e]"
+            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid size-7 place-items-center rounded-control bg-emerald-50 text-emerald-600"
           >
-            ↗
+            <span class="material-icons text-base">open_in_browser</span>
           </span>
-          <strong class="mb-1 text-[12px] font-semibold">Build &amp; preview</strong>
-          <span class="text-[11px] text-[var(--muted)]">Create files or launch a page in browser</span>
-          <span class="absolute top-3.5 right-3 text-[13px] text-[var(--muted)]">↗</span>
+          <strong class="mb-1 text-xs font-semibold text-foreground">Build &amp; preview</strong>
+          <span class="text-xs text-muted">Create files or launch a page in browser</span>
         </button>
 
         <button
           type="button"
-          class="relative flex min-h-[110px] max-md:min-h-[74px] cursor-pointer flex-col items-start rounded-xl border border-[var(--line)] bg-[var(--surface)] px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[color-mix(in_srgb,var(--accent-soft)_35%,var(--surface))]"
+          class="relative flex min-h-[112px] max-md:min-h-[76px] cursor-pointer flex-col items-start rounded-panel border border-border bg-surface px-4 py-4 max-md:py-3 max-md:pr-3 max-md:pl-12 text-left text-text shadow-panel transition-colors hover:border-primary hover:bg-primary-light/40"
           @click="pickSuggestion('Search the web and summarize the latest on ')"
         >
           <span
-            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid h-6 w-6 place-items-center rounded-md bg-[#fdf1e4] text-[13px] text-[#c27b35]"
+            class="mb-3 max-md:absolute max-md:top-3.5 max-md:left-3 max-md:mb-0 grid size-7 place-items-center rounded-control bg-amber-50 text-amber-600"
           >
-            ⌘
+            <span class="material-icons text-base">travel_explore</span>
           </span>
-          <strong class="mb-1 text-[12px] font-semibold">Research &amp; solve</strong>
-          <span class="text-[11px] text-[var(--muted)]">Search the web or inspect local files</span>
-          <span class="absolute top-3.5 right-3 text-[13px] text-[var(--muted)]">↗</span>
+          <strong class="mb-1 text-xs font-semibold text-foreground">Research &amp; solve</strong>
+          <span class="text-xs text-muted">Search the web or inspect local files</span>
         </button>
       </div>
 
-      <div class="mt-6 flex items-center gap-1.5 text-[11px] text-[var(--muted)]">
-        <span class="text-[var(--accent)]">✦</span>
+      <div class="mt-6 flex items-center gap-1.5 text-xs text-muted">
+        <span class="material-icons text-sm text-primary">lock</span>
         <span>Your conversations, files, and media stay on this device.</span>
       </div>
     </section>
@@ -286,13 +278,13 @@ defineExpose({ scrollToLatest, focusComposer })
     />
 
     <UModal
-      :open="Boolean(previewItem)"
-      wide
+      :model-value="Boolean(previewItem)"
+      size="lg"
       :title="previewItem?.name || 'Attachment preview'"
-      @close="previewItem = null"
+      @update:model-value="!$event && (previewItem = null)"
     >
-      <div v-if="previewItem" class="thin-scroll flex flex-col gap-3 overflow-y-auto p-5">
-        <div class="flex flex-wrap items-center gap-2 text-[11.5px] text-[var(--muted)]">
+      <div v-if="previewItem" class="flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
           <UBadge tone="accent">{{ previewItem.kind.toUpperCase() }}</UBadge>
           <span>{{ previewItem.type || 'application/octet-stream' }}</span>
           <span v-if="previewItem.size">· {{ formatFileSize(previewItem.size) }}</span>
@@ -302,27 +294,25 @@ defineExpose({ scrollToLatest, focusComposer })
           v-if="previewItem.kind === 'image'"
           :src="previewItem.content"
           :alt="previewItem.name"
-          class="mx-auto max-h-[65vh] max-w-full rounded-lg border border-[var(--line)] object-contain"
+          class="mx-auto max-h-[65vh] max-w-full rounded-control border border-border object-contain"
         />
 
         <pre
           v-else-if="previewItem.kind === 'text'"
-          class="m-0 max-h-[60vh] overflow-auto rounded-lg border border-[var(--line)] bg-[var(--canvas)] p-3 font-[family-name:var(--mono)] text-[11.5px] leading-relaxed text-[var(--ink)] whitespace-pre-wrap"
+          class="m-0 max-h-[60vh] overflow-auto rounded-control border border-border bg-background p-3 font-[family-name:var(--mono)] text-xs leading-relaxed text-text whitespace-pre-wrap"
         >{{ previewItem.content }}</pre>
 
         <div v-else class="flex flex-col gap-2">
-          <p class="m-0 text-[12px] text-[var(--muted)]">Hex preview (first 128 bytes):</p>
+          <p class="m-0 text-xs text-muted">Hex preview (first 128 bytes):</p>
           <pre
-            class="m-0 max-h-48 overflow-auto rounded-lg border border-[var(--line)] bg-[#1d1b23] p-3 font-[family-name:var(--mono)] text-[11.5px] text-[#e2dfec] whitespace-pre-wrap"
+            class="m-0 max-h-48 overflow-auto rounded-control border border-border bg-[#1b1e26] p-3 font-[family-name:var(--mono)] text-xs text-[#e5e9f0] whitespace-pre-wrap"
           >{{ binaryHexPreview }}</pre>
         </div>
       </div>
 
       <template #footer>
-        <div class="ml-auto flex gap-2">
-          <UButton variant="secondary" @click="downloadPreview">Download</UButton>
-          <UButton variant="primary" @click="previewItem = null">Close</UButton>
-        </div>
+        <UButton mode="secondary" icon="download" @click="downloadPreview">Download</UButton>
+        <UButton mode="primary" @click="previewItem = null">Close</UButton>
       </template>
     </UModal>
   </main>

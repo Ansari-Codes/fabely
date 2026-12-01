@@ -7,6 +7,7 @@ import CompSystemPrompt from '@/Comps/Settings/CompSystemPrompt.vue'
 import CompToolSettings from '@/Comps/Settings/CompToolSettings.vue'
 import UButton from '@/UI/UButton.vue'
 import UModal from '@/UI/UModal.vue'
+import UTabs, { type TabItem } from '@/UI/UTabs.vue'
 import type { AppTool, MemoryItem, Settings } from '@/Utils/general/types'
 
 defineProps<{
@@ -33,46 +34,35 @@ const emit = defineEmits<{
   deleteMemory: [id: string]
 }>()
 
-const navItems = [
-  { id: 'provider', icon: '⌘', label: 'AI provider' },
-  { id: 'appearance', icon: '◐', label: 'Appearance' },
-  { id: 'instructions', icon: '¶', label: 'Instructions' },
-  { id: 'tools', icon: '◇', label: 'Tools' },
-  { id: 'memory', icon: '◉', label: 'Memory' },
-  { id: 'database', icon: '▤', label: 'Database' },
+const tabs: TabItem[] = [
+  { id: 'provider', icon: 'smart_toy', label: 'AI Provider' },
+  { id: 'appearance', icon: 'palette', label: 'Appearance' },
+  { id: 'instructions', icon: 'tune', label: 'Instructions' },
+  { id: 'tools', icon: 'construction', label: 'Tools' },
+  { id: 'memory', icon: 'psychology', label: 'Memory' },
+  { id: 'database', icon: 'storage', label: 'Database' },
 ]
 </script>
 
 <template>
-  <UModal :open="open" wide eyebrow="YOUR WORKSPACE" title="Settings" @close="emit('close')">
-    <div class="flex min-h-0 flex-1 max-md:flex-col">
-      <nav
-        aria-label="Settings sections"
-        class="flex w-[184px] shrink-0 flex-col gap-1 border-r border-[var(--line)] bg-[var(--canvas)] px-3 py-4 max-md:w-full max-md:flex-row max-md:overflow-x-auto max-md:border-r-0 max-md:border-b max-md:px-2.5 max-md:py-2"
-      >
-        <button
-          v-for="item in navItems"
-          :key="item.id"
-          type="button"
-          class="flex h-9 max-md:h-8 shrink-0 cursor-pointer items-center gap-2.5 max-md:gap-1.5 rounded-md border-0 px-2.5 text-left text-[12px]"
-          :class="
-            activeTab === item.id
-              ? 'bg-[var(--accent-soft)] font-semibold text-[var(--accent)]'
-              : 'bg-transparent text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--ink)_5%,transparent)] hover:text-[var(--ink)]'
-          "
-          @click="emit('update:activeTab', item.id)"
-        >
-          <span
-            class="w-4 text-center text-[14px]"
-            :class="activeTab === item.id ? 'text-[var(--accent)]' : 'text-[var(--muted)]'"
-          >
-            {{ item.icon }}
-          </span>
-          <span>{{ item.label }}</span>
-        </button>
-      </nav>
+  <UModal
+    :model-value="open"
+    size="xl"
+    title="Settings"
+    description="Configure your local AI workspace, tools, memory, and database."
+    @update:model-value="!$event && emit('close')"
+  >
+    <div class="flex min-h-[380px] gap-5 max-md:flex-col">
+      <div class="w-44 shrink-0 max-md:w-full">
+        <UTabs
+          vertical
+          :model-value="activeTab"
+          :tabs="tabs"
+          @update:model-value="emit('update:activeTab', $event)"
+        />
+      </div>
 
-      <div class="thin-scroll flex-1 overflow-y-auto px-6 py-5 max-md:px-4 max-md:py-4">
+      <div class="min-w-0 flex-1">
         <CompAPISettings
           v-if="activeTab === 'provider'"
           :settings="settings"
@@ -114,15 +104,16 @@ const navItems = [
     </div>
 
     <template #footer>
-      <span v-if="dirty" class="mr-auto flex items-center gap-1.5 text-[11.5px] text-[var(--muted)]">
-        <span class="h-2 w-2 rounded-full bg-[#d99454]" />
+      <span v-if="dirty" class="mr-auto flex items-center gap-1.5 text-xs text-muted">
+        <span class="size-2 rounded-full bg-amber-500" />
         Unsaved changes
       </span>
-      <span v-else class="mr-auto flex items-center gap-1.5 text-[11.5px] text-[#3c835c]">
-        ✓ Changes saved locally
+      <span v-else class="mr-auto flex items-center gap-1.5 text-xs text-emerald-600">
+        <span class="material-icons text-sm">check_circle</span>
+        Changes saved locally
       </span>
-      <UButton variant="secondary" @click="emit('close')">Close</UButton>
-      <UButton variant="primary" :disabled="busy || !dirty" @click="emit('save')">
+      <UButton mode="secondary" @click="emit('close')">Close</UButton>
+      <UButton mode="primary" icon="save" :disabled="busy || !dirty" @click="emit('save')">
         {{ busy ? 'Saving…' : 'Save changes' }}
       </UButton>
     </template>

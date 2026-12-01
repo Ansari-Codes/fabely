@@ -74,9 +74,9 @@ async function handleContentClick(event: MouseEvent) {
   >
     <div
       v-if="message.role === 'assistant'"
-      class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[var(--line)] bg-[var(--accent-soft)] text-[13px] text-[var(--accent)]"
+      class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-control border border-border bg-primary-light text-primary"
     >
-      ✳
+      <span class="material-icons text-[15px]">auto_awesome</span>
     </div>
 
     <div
@@ -88,14 +88,13 @@ async function handleContentClick(event: MouseEvent) {
       "
     >
       <div
-        class="mb-1.5 flex items-center gap-2 text-[11.5px] font-bold text-[var(--ink)]"
+        class="mb-1.5 flex items-center gap-2 text-xs font-semibold text-foreground"
         :class="message.role === 'user' ? 'justify-end' : ''"
       >
         <span>{{ message.role === 'assistant' ? 'Fabely' : 'You' }}</span>
-        <time class="text-[10.5px] font-normal text-[var(--muted)]">{{ formatTime(message.created_at) }}</time>
+        <time class="text-[11px] font-normal text-muted">{{ formatTime(message.created_at) }}</time>
       </div>
 
-      <!-- Attached media & files for user messages -->
       <div
         v-if="message.attachments?.length"
         class="mb-2 flex flex-wrap gap-2"
@@ -105,18 +104,12 @@ async function handleContentClick(event: MouseEvent) {
           <button
             v-if="file.kind === 'image'"
             type="button"
-            class="group relative cursor-pointer overflow-hidden rounded-lg border border-[var(--line)] bg-[var(--canvas)] p-0 text-left hover:border-[var(--accent)]"
+            class="group relative cursor-pointer overflow-hidden rounded-control border border-border bg-background p-0 text-left transition-colors hover:border-primary"
             :title="`${file.name} (${formatFileSize(file.size)})`"
             @click="emit('previewAttachment', file)"
           >
-            <img
-              :src="file.content"
-              :alt="file.name"
-              class="block max-h-48 max-w-[260px] object-cover"
-            />
-            <span
-              class="block truncate border-t border-[var(--line)] bg-[var(--surface)] px-2 py-1 text-[10.5px] text-[var(--muted)]"
-            >
+            <img :src="file.content" :alt="file.name" class="block max-h-48 max-w-[260px] object-cover" />
+            <span class="block truncate border-t border-border bg-surface px-2.5 py-1 text-[11px] text-muted">
               {{ file.name }} · {{ formatFileSize(file.size) }}
             </span>
           </button>
@@ -124,31 +117,27 @@ async function handleContentClick(event: MouseEvent) {
           <button
             v-else
             type="button"
-            class="flex cursor-pointer items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-2.5 py-1.5 text-left hover:border-[var(--accent)]"
+            class="flex cursor-pointer items-center gap-2 rounded-control border border-border bg-surface px-2.5 py-1.5 text-left transition-colors hover:border-primary"
             @click="emit('previewAttachment', file)"
           >
             <UBadge :tone="file.kind === 'binary' ? 'warning' : 'accent'">
               {{ file.kind === 'binary' ? 'BIN' : 'TXT' }}
             </UBadge>
-            <span class="max-w-[180px] truncate text-[11.5px] font-medium text-[var(--ink)]">
-              {{ file.name }}
-            </span>
-            <span class="font-[family-name:var(--mono)] text-[10px] text-[var(--muted)]">
+            <span class="max-w-[180px] truncate text-xs font-medium text-text">{{ file.name }}</span>
+            <span class="font-[family-name:var(--mono)] text-[10px] text-muted">
               {{ formatFileSize(file.size) }}
             </span>
           </button>
         </template>
       </div>
 
-      <!-- User message bubble -->
       <div
         v-if="message.role === 'user'"
-        class="markdown-body rounded-[12px_3px_12px_12px] border border-[var(--line)] bg-[var(--canvas)] px-3.5 py-2.5"
+        class="markdown-body rounded-[12px_4px_12px_12px] border border-border bg-background px-3.5 py-2.5 shadow-panel"
         @click="handleContentClick"
         v-html="renderMarkdown(message.content)"
       />
 
-      <!-- Assistant message: ordered inline text + tool blocks -->
       <div v-else class="flex flex-col gap-1">
         <template v-for="(part, index) in normalizedParts" :key="index">
           <div
@@ -168,23 +157,23 @@ async function handleContentClick(event: MouseEvent) {
 
       <div
         v-if="message.role === 'assistant' && (message.content || normalizedParts.length)"
-        class="mt-2 flex gap-3"
+        class="mt-1.5 flex gap-1.5"
       >
         <button
           type="button"
-          class="flex cursor-pointer items-center gap-1 rounded border border-transparent px-1.5 py-0.5 text-[11px] text-[var(--muted)] hover:border-[var(--line)] hover:bg-[var(--canvas)] hover:text-[var(--ink)]"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-control px-2 py-1 text-[11px] text-muted transition-colors hover:bg-secondary hover:text-text"
           @click="onCopyClick"
         >
-          <span>{{ copied ? '✓' : '▢' }}</span>
+          <span class="material-icons text-[13px]">{{ copied ? 'check' : 'content_copy' }}</span>
           <span>{{ copied ? 'Copied' : 'Copy' }}</span>
         </button>
         <button
           v-if="isLastAssistant"
           type="button"
-          class="flex cursor-pointer items-center gap-1 rounded border border-transparent px-1.5 py-0.5 text-[11px] text-[var(--muted)] hover:border-[var(--line)] hover:bg-[var(--canvas)] hover:text-[var(--ink)]"
+          class="inline-flex cursor-pointer items-center gap-1 rounded-control px-2 py-1 text-[11px] text-muted transition-colors hover:bg-secondary hover:text-text"
           @click="emit('regenerate')"
         >
-          <span>↻</span>
+          <span class="material-icons text-[13px]">refresh</span>
           <span>Try again</span>
         </button>
       </div>
@@ -192,7 +181,7 @@ async function handleContentClick(event: MouseEvent) {
 
     <div
       v-if="message.role === 'user'"
-      class="mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[var(--line)] bg-[var(--canvas)] text-[11px] font-bold text-[var(--muted)]"
+      class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-control border border-border bg-secondary text-[11px] font-bold text-muted"
     >
       Y
     </div>

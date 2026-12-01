@@ -19,24 +19,24 @@ const emit = defineEmits<{
 <template>
   <label
     class="relative inline-flex shrink-0 cursor-pointer items-center"
-    :class="compact ? 'h-[14px] w-[25px]' : 'h-[17px] w-[29px]'"
+    :class="compact ? 'h-4 w-7' : 'h-5 w-9'"
     :aria-label="ariaLabel"
   >
     <input
       type="checkbox"
       :checked="modelValue"
-      class="sr-only peer"
+      class="peer sr-only"
       @change="emit('update:modelValue', ($event.target as HTMLInputElement).checked)"
     />
     <span
-      class="block h-full w-full rounded-full bg-[#d4d1d8] transition-colors peer-checked:bg-[var(--accent)]"
+      class="block size-full rounded-full bg-border-strong transition-colors peer-checked:bg-primary"
     />
     <span
-      class="pointer-events-none absolute left-[2px] rounded-full bg-white shadow-xs transition-transform"
+      class="pointer-events-none absolute left-0.5 rounded-full bg-white shadow-xs transition-transform"
       :class="
         compact
-          ? 'top-[2px] h-[10px] w-[10px] peer-checked:translate-x-[11px]'
-          : 'top-[3px] h-[11px] w-[11px] peer-checked:translate-x-[12px]'
+          ? 'top-0.5 size-3 peer-checked:translate-x-3'
+          : 'top-0.5 size-4 peer-checked:translate-x-4'
       "
     />
   </label>

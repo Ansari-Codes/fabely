@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import UBadge from '@/UI/UBadge.vue'
+import UButton from '@/UI/UButton.vue'
+import USelect from '@/UI/USelect.vue'
 import USwitch from '@/UI/USwitch.vue'
 import { getModelCapabilities } from '@/Utils/ai/models'
 import {
@@ -43,6 +45,14 @@ const capabilities = computed(() => getModelCapabilities(props.selectedModel))
 const hasUnsupportedImages = computed(
   () => !capabilities.value.images && props.attachments.some((a) => a.kind === 'image'),
 )
+
+const modelOptions = computed(() => {
+  const list = [...props.models]
+  if (props.selectedModel && !list.includes(props.selectedModel)) {
+    list.unshift(props.selectedModel)
+  }
+  return list.map((m) => ({ label: m, value: m }))
+})
 
 function focusInput() {
   textareaEl.value?.focus()
@@ -107,112 +117,99 @@ defineExpose({ focusInput, processFileList })
       <div
         v-for="(file, index) in attachments"
         :key="`${file.name}-${index}`"
-        class="flex max-w-[260px] items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] p-1.5 pr-2 text-[11px] text-[var(--ink)]"
+        class="flex max-w-[260px] items-center gap-2 rounded-control border border-border bg-surface p-1.5 pr-2 text-xs text-text shadow-panel"
       >
         <img
           v-if="file.kind === 'image'"
           :src="file.content"
           :alt="file.name"
-          class="h-8 w-8 shrink-0 rounded object-cover border border-[var(--line)]"
+          class="size-8 shrink-0 rounded border border-border object-cover"
         />
         <UBadge v-else :tone="file.kind === 'binary' ? 'warning' : 'accent'">
           {{ file.kind === 'binary' ? 'BIN' : 'TXT' }}
         </UBadge>
         <div class="min-w-0 flex-1">
           <div class="truncate font-medium">{{ file.name }}</div>
-          <div class="font-[family-name:var(--mono)] text-[9.5px] text-[var(--muted)]">
+          <div class="font-[family-name:var(--mono)] text-[10px] text-muted">
             {{ formatFileSize(file.size) }}
           </div>
         </div>
         <button
           type="button"
           aria-label="Remove attachment"
-          class="cursor-pointer border-0 bg-transparent px-1 text-[14px] text-[var(--muted)] hover:text-[#c2606c]"
+          class="flex size-5 cursor-pointer items-center justify-center rounded text-muted hover:bg-secondary hover:text-danger"
           @click="emit('removeAttachment', index)"
         >
-          ×
+          <span class="material-icons text-sm">close</span>
         </button>
       </div>
 
       <div
         v-if="chatReference"
-        class="flex max-w-[240px] items-center gap-1.5 rounded-lg border border-[var(--accent)] bg-[var(--accent-soft)] px-2.5 py-1.5 text-[11px] text-[var(--accent)]"
+        class="flex max-w-[240px] items-center gap-1.5 rounded-control border border-primary bg-primary-light px-2.5 py-1.5 text-xs text-primary-dark"
       >
-        <span>◷</span>
+        <span class="material-icons text-sm">history</span>
         <span class="truncate font-medium">Chat · {{ chatReference }}</span>
         <button
           type="button"
           aria-label="Remove reference"
-          class="cursor-pointer border-0 bg-transparent px-1 text-[14px] text-[var(--accent)]"
+          class="cursor-pointer rounded text-primary-dark hover:opacity-75"
           @click="emit('clearReference')"
         >
-          ×
+          <span class="material-icons text-sm">close</span>
         </button>
       </div>
     </div>
 
     <div
       v-if="hasUnsupportedImages"
-      class="mb-2 rounded-md border border-[#ebd8b5] bg-[#fdf4e4] px-3 py-1.5 text-[11.5px] text-[#8d5d1b]"
+      class="mb-2 rounded-control border border-amber-300 bg-amber-50 px-3 py-1.5 text-xs text-amber-800"
     >
       The selected model ({{ selectedModel || 'none' }}) does not support image inputs. Switch to a vision-capable model or remove image attachments.
     </div>
 
     <div
-      class="rounded-xl border border-[var(--line)] bg-[var(--surface)] px-3.5 pt-3 pb-2.5 shadow-[0_2px_10px_#1f1e2608] focus-within:border-[var(--accent)]"
+      class="rounded-panel border border-border-strong bg-surface px-3 pt-2.5 pb-2 shadow-panel focus-within:border-primary focus-within:ring-2 focus-within:ring-primary/15"
     >
       <textarea
         ref="textareaEl"
         :value="draft"
         rows="2"
         placeholder="Ask anything, attach files or paste PNGs, create files, search the web..."
-        class="block min-h-[42px] max-h-[160px] w-full resize-y border-0 bg-transparent px-1 pb-2 text-[13px] leading-relaxed text-[var(--ink)] outline-none placeholder:text-[#9c99a6]"
+        class="block min-h-[40px] max-h-[150px] w-full resize-y bg-transparent px-1 pb-1.5 text-[13px] leading-relaxed text-text outline-none placeholder:text-subtle"
         @input="emit('update:draft', ($event.target as HTMLTextAreaElement).value)"
         @keydown="onKeydown"
         @paste="onPaste"
       />
 
-      <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-[var(--line)]">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-1.5">
         <div class="flex flex-wrap items-center gap-2">
-          <label
-            class="flex h-7 max-w-[210px] items-center gap-1.5 rounded-md border border-[var(--line)] bg-[var(--canvas)] px-2 text-[var(--ink)]"
-          >
-            <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[#4ca375]" />
-            <select
-              :value="selectedModel"
-              aria-label="Select model"
-              class="w-[150px] max-md:w-[110px] appearance-none truncate border-0 bg-transparent p-0 text-[11.5px] font-medium text-inherit outline-none cursor-pointer"
-              @focus="emit('loadModels')"
-              @change="emit('update:selectedModel', ($event.target as HTMLSelectElement).value)"
-            >
-              <option value="" disabled>{{ selectedModel || 'Choose a model' }}</option>
-              <option v-if="selectedModel && !models.includes(selectedModel)" :value="selectedModel">
-                {{ selectedModel }}
-              </option>
-              <option v-for="model in models" :key="model" :value="model">{{ model }}</option>
-            </select>
-            <span class="pointer-events-none text-[12px] text-[var(--muted)]">⌄</span>
-          </label>
+          <div class="w-48 max-md:w-36" @click="emit('loadModels')">
+            <USelect
+              mini
+              searchable
+              :model-value="selectedModel"
+              :options="modelOptions"
+              placeholder="Choose a model"
+              icon="smart_toy"
+              @update:model-value="emit('update:selectedModel', String($event ?? ''))"
+            />
+          </div>
 
           <UBadge v-if="capabilities.images" tone="success" title="Selected model accepts PNG and image attachments">
             Vision
           </UBadge>
 
-          <button
-            type="button"
-            class="h-7 cursor-pointer rounded-md border px-2.5 text-[11.5px] font-medium"
-            :class="
-              thinkingEnabled
-                ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                : 'border-[var(--line)] bg-transparent text-[var(--muted)] hover:text-[var(--ink)]'
-            "
+          <UButton
+            mini
+            :mode="thinkingEnabled ? 'primary' : 'outline'"
+            icon="psychology"
+            title="Toggle thinking"
             @click="emit('update:thinkingEnabled', !thinkingEnabled)"
-          >
-            <span class="mr-1">✳</span>Think
-          </button>
+          />
 
           <div
-            class="flex items-center gap-1.5 text-[11.5px] text-[var(--muted)]"
+            class="flex items-center gap-1.5 text-xs text-muted"
             title="Auto-approve safe tools (restricted/destructive actions always ask)"
           >
             <USwitch
@@ -226,15 +223,13 @@ defineExpose({ focusInput, processFileList })
         </div>
 
         <div class="flex items-center gap-1.5">
-          <button
-            type="button"
-            aria-label="Attach files or images"
-            :title="capabilities.images ? 'Attach text, PNG/images, or binary files' : 'Attach text or binary files (current model does not support images)'"
-            class="grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-[var(--line)] bg-[var(--canvas)] text-[16px] text-[var(--ink)] hover:border-[var(--accent)]"
+          <UButton
+            mini
+            mode="outline"
+            icon="attach_file"
+            :title="capabilities.images ? 'Attach text, PNG/images, or binary files' : 'Attach text or binary files'"
             @click="fileInputEl?.click()"
-          >
-            ＋
-          </button>
+          />
           <input
             ref="fileInputEl"
             type="file"
@@ -244,32 +239,28 @@ defineExpose({ focusInput, processFileList })
             @change="onFilesPicked"
           />
 
-          <button
-            type="button"
-            aria-label="Attach chat reference"
+          <UButton
+            mini
+            mode="outline"
+            icon="history"
             title="Reference another chat by ID"
-            class="grid h-7 w-7 cursor-pointer place-items-center rounded-md border border-[var(--line)] bg-[var(--canvas)] text-[13px] text-[var(--ink)] hover:border-[var(--accent)]"
             @click="emit('openReferenceModal')"
-          >
-            ◷
-          </button>
+          />
 
-          <button
-            type="button"
+          <UButton
+            mini
+            :mode="busy ? 'danger' : 'primary'"
+            :icon="busy ? 'stop' : 'arrow_upward'"
             :disabled="!busy && ((!draft.trim() && !attachments.length) || hasUnsupportedImages)"
-            :aria-label="busy ? 'Stop generating' : 'Send message'"
-            class="grid h-7 min-w-[32px] cursor-pointer place-items-center rounded-md border-0 px-2 text-white disabled:cursor-not-allowed disabled:opacity-40"
-            :class="busy ? 'bg-[#c24652] text-[11px]' : 'bg-[var(--accent)] text-[15px] font-bold'"
+            :title="busy ? 'Stop generating' : 'Send message'"
             @click="emit('send')"
-          >
-            {{ busy ? '■' : '↑' }}
-          </button>
+          />
         </div>
       </div>
     </div>
 
-    <div class="flex items-center gap-1.5 px-1 pt-1.5 text-[10.5px] text-[var(--muted)]">
-      <kbd class="rounded border border-[var(--line)] px-1 py-[1px] font-[family-name:var(--mono)] text-[9.5px]">
+    <div class="flex items-center gap-1.5 px-1 pt-1.5 text-[11px] text-muted">
+      <kbd class="rounded border border-border px-1 py-0.5 font-[family-name:var(--mono)] text-[10px]">
         ↵
       </kbd>
       <span>send</span>
@@ -278,7 +269,7 @@ defineExpose({ focusInput, processFileList })
       <span>·</span>
       <span>paste or drop images &amp; files</span>
       <span class="flex-1" />
-      <span class="max-w-[45%] truncate font-[family-name:var(--mono)] text-[10px]">
+      <span class="max-w-[45%] truncate font-[family-name:var(--mono)] text-[11px]">
         {{ selectedModel || 'No model selected' }}
       </span>
     </div>

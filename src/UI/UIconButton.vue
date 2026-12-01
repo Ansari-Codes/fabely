@@ -19,7 +19,7 @@ withDefaults(
     :aria-label="ariaLabel"
     :title="title || ariaLabel"
     :disabled="disabled"
-    class="grid h-[30px] w-[30px] shrink-0 place-items-center rounded-lg border-0 bg-transparent p-0 text-[var(--muted)] transition hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-[var(--ink)] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+    class="inline-flex size-7 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted transition-colors duration-150 hover:bg-secondary hover:text-foreground focus-visible:ring-2 focus-visible:ring-primary focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
   >
     <slot />
   </button>

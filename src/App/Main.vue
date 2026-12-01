@@ -329,7 +329,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="flex h-screen min-h-[540px] w-full overflow-hidden bg-[var(--canvas)]">
+  <div class="flex h-screen min-h-[540px] w-full overflow-hidden bg-background">
     <AppSidebar
       ref="sidebarRef"
       :open="sidebarOpen"

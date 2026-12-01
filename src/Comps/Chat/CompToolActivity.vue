@@ -29,23 +29,21 @@ function statusLabel(status: ToolActivityItem['status']) {
 </script>
 
 <template>
-  <div
-    class="my-2.5 rounded-lg border border-[var(--line)] bg-[var(--canvas)] px-3 py-2.5 text-[12px]"
-  >
+  <div class="my-2.5 rounded-panel border border-border bg-background px-3.5 py-2.5 text-xs shadow-panel">
     <div class="flex items-center gap-2">
       <span
-        class="h-2 w-2 shrink-0 rounded-full"
+        class="size-2 shrink-0 rounded-full"
         :class="[
-          tool.status === 'running' && 'bg-[var(--accent)] animate-pulse',
-          tool.status === 'awaiting_approval' && 'bg-[#d49334]',
-          tool.status === 'completed' && 'bg-[#3f9465]',
-          (tool.status === 'denied' || tool.status === 'error') && 'bg-[#c54954]',
+          tool.status === 'running' && 'bg-primary animate-pulse',
+          tool.status === 'awaiting_approval' && 'bg-amber-500',
+          tool.status === 'completed' && 'bg-emerald-500',
+          (tool.status === 'denied' || tool.status === 'error') && 'bg-danger',
         ]"
       />
-      <span class="font-[family-name:var(--mono)] text-[11.5px] font-semibold text-[var(--ink)]">
+      <span class="font-[family-name:var(--mono)] text-xs font-semibold text-foreground">
         {{ tool.toolName }}
       </span>
-      <span class="min-w-0 flex-1 truncate text-[12px] text-[var(--muted)]">{{ tool.summary }}</span>
+      <span class="min-w-0 flex-1 truncate text-xs text-muted">{{ tool.summary }}</span>
       <UBadge :tone="statusTone(tool.status)">
         {{ statusLabel(tool.status) }}
       </UBadge>
@@ -53,30 +51,29 @@ function statusLabel(status: ToolActivityItem['status']) {
 
     <div
       v-if="tool.status === 'awaiting_approval' && pendingApproval && pendingApproval.toolName === tool.toolName"
-      class="mt-2.5 rounded-md border p-3 text-[12px]"
-      :class="
-        pendingApproval.restricted
-          ? 'border-[#e0a2a9] bg-[#fff5f6]'
-          : 'border-[#e3d7be] bg-[#fdfaf3]'
-      "
+      class="mt-2.5 rounded-control border p-3 text-xs"
+      :class="pendingApproval.restricted ? 'border-danger/40 bg-danger/5' : 'border-amber-300 bg-amber-50/70'"
     >
-      <div class="mb-1 flex items-center gap-2">
-        <span class="font-semibold text-[var(--ink)]">Confirm tool execution</span>
+      <div class="mb-1.5 flex items-center gap-2">
+        <span class="material-icons text-base" :class="pendingApproval.restricted ? 'text-danger' : 'text-amber-600'">
+          {{ pendingApproval.restricted ? 'gpp_maybe' : 'verified_user' }}
+        </span>
+        <span class="font-semibold text-foreground">Confirm tool execution</span>
         <UBadge v-if="pendingApproval.restricted" tone="danger">Restricted</UBadge>
       </div>
-      <p v-if="pendingApproval.reason" class="mb-2 text-[11.5px] text-[#9b3842]">
+      <p v-if="pendingApproval.reason" class="mb-2 text-xs text-danger">
         {{ pendingApproval.reason }}
       </p>
       <pre
-        class="mb-2.5 max-h-32 overflow-auto rounded border border-[var(--line)] bg-[var(--surface)] p-2 font-[family-name:var(--mono)] text-[11px] text-[var(--ink)] whitespace-pre-wrap"
+        class="mb-2.5 max-h-32 overflow-auto rounded-control border border-border bg-surface p-2 font-[family-name:var(--mono)] text-[11px] text-text whitespace-pre-wrap"
       >{{ pendingApproval.command }}</pre>
       <div class="flex items-center justify-end gap-2">
-        <UButton size="sm" variant="secondary" @click="emit('respondApproval', false)">
+        <UButton mode="outline" icon="close" @click="emit('respondApproval', false)">
           Deny
         </UButton>
         <UButton
-          size="sm"
-          :variant="pendingApproval.restricted ? 'danger' : 'primary'"
+          :mode="pendingApproval.restricted ? 'danger' : 'primary'"
+          icon="check"
           @click="emit('respondApproval', true)"
         >
           Allow once
@@ -85,17 +82,17 @@ function statusLabel(status: ToolActivityItem['status']) {
     </div>
 
     <details v-if="tool.input || tool.output" class="mt-2">
-      <summary class="cursor-pointer select-none text-[11px] font-medium text-[var(--muted)] hover:text-[var(--ink)]">
+      <summary class="cursor-pointer select-none text-[11px] font-medium text-muted hover:text-text">
         Inspect details
       </summary>
       <div class="mt-2 flex flex-col gap-1.5">
         <pre
           v-if="tool.input"
-          class="m-0 max-h-28 overflow-auto rounded border border-[var(--line)] bg-[var(--surface)] p-2 font-[family-name:var(--mono)] text-[11px] text-[var(--muted)] whitespace-pre-wrap"
+          class="m-0 max-h-28 overflow-auto rounded-control border border-border bg-surface p-2 font-[family-name:var(--mono)] text-[11px] text-muted whitespace-pre-wrap"
         >Args: {{ tool.input }}</pre>
         <pre
           v-if="tool.output"
-          class="m-0 max-h-48 overflow-auto rounded bg-[#1d1b23] p-2.5 font-[family-name:var(--mono)] text-[11px] leading-relaxed text-[#e2dfec] whitespace-pre-wrap"
+          class="m-0 max-h-48 overflow-auto rounded-control bg-[#1b1e26] p-2.5 font-[family-name:var(--mono)] text-[11px] leading-relaxed text-[#e5e9f0] whitespace-pre-wrap"
         >{{ tool.output }}</pre>
       </div>
     </details>

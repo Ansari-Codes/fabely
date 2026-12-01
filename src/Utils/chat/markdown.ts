@@ -42,15 +42,32 @@ const KEYWORDS = new Set([
 const TOKEN_PATTERN =
   /("(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|`(?:\\.|[^`\\])*`|\/\/[^\n]*|#[^\n]*|\b\d+(?:\.\d+)?\b|\b[A-Za-z_$][\w$]*\b)/g
 
-export function highlightCode(code: string): string {
-  return code.replace(TOKEN_PATTERN, (token) => {
+export function highlightCode(rawCode: string): string {
+  let result = ''
+  let lastIndex = 0
+
+  for (const match of rawCode.matchAll(TOKEN_PATTERN)) {
+    const token = match[0]
+    const start = match.index ?? 0
+    if (start > lastIndex) {
+      result += escapeHtml(rawCode.slice(lastIndex, start))
+    }
+
     let style = ''
     if (/^(["'`])/.test(token)) style = 'syntax-string'
     else if (/^(\/\/|#)/.test(token)) style = 'syntax-comment'
     else if (/^\d/.test(token)) style = 'syntax-number'
     else if (KEYWORDS.has(token)) style = 'syntax-keyword'
-    return style ? `<span class="${style}">${token}</span>` : token
-  })
+
+    const safeToken = escapeHtml(token)
+    result += style ? `<span class="${style}">${safeToken}</span>` : safeToken
+    lastIndex = start + token.length
+  }
+
+  if (lastIndex < rawCode.length) {
+    result += escapeHtml(rawCode.slice(lastIndex))
+  }
+  return result
 }
 
 function sanitizeHref(rawUrl: string): string {
@@ -63,13 +80,13 @@ function sanitizeHref(rawUrl: string): string {
 
 function renderInline(raw: string): string {
   const inlineCodeTokens: string[] = []
-  let text = escapeHtml(raw).replace(/`([^`\n]+)`/g, (_m: string, code: string) => {
+  const withCodePlaceholders = raw.replace(/`([^`\n]+)`/g, (_m: string, code: string) => {
     const idx = inlineCodeTokens.length
-    inlineCodeTokens.push(`<code class="inline-code">${code}</code>`)
+    inlineCodeTokens.push(`<code class="inline-code">${escapeHtml(code)}</code>`)
     return `@@INLINE_CODE_${idx}@@`
   })
 
-  text = text
+  let text = escapeHtml(withCodePlaceholders)
     .replace(
       /!\[([^\]]*)\]\(([^)\s]+)\)/g,
       (_m: string, alt: string, src: string) =>
@@ -85,7 +102,10 @@ function renderInline(raw: string): string {
     .replace(/(^|[^\*])\*([^*\n]+)\*/g, '$1<em>$2</em>')
     .replace(/~~(.+?)~~/g, '<del>$1</del>')
 
-  return text.replace(/@@INLINE_CODE_(\d+)@@/g, (_m: string, idx: string) => inlineCodeTokens[Number(idx)] ?? '')
+  return text.replace(
+    /@@INLINE_CODE_(\d+)@@/g,
+    (_m: string, idx: string) => inlineCodeTokens[Number(idx)] ?? '',
+  )
 }
 
 function parseTable(lines: string[], startIndex: number): { html: string; nextIndex: number } | null {
@@ -147,7 +167,7 @@ export function renderMarkdown(source: string): string {
     (_match: string, language: string, code: string) => {
       const id = `code-${codeBlocks.length}`
       const cleanLang = escapeHtml(language || 'text')
-      const cleanCode = highlightCode(escapeHtml(code.replace(/\n$/, '')))
+      const cleanCode = highlightCode(code.replace(/\n$/, ''))
       codeBlocks.push(
         `<div class="code-frame"><div class="code-top"><span>${cleanLang}</span><button type="button" class="copy-code" data-code="${id}">Copy code</button></div><pre><code id="${id}" class="language-${cleanLang}">${cleanCode}</code></pre></div>`,
       )

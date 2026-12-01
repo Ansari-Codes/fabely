@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import CompChatSearch from '@/Comps/Sidebar/CompChatSearch.vue'
+import UButton from '@/UI/UButton.vue'
 import UIconButton from '@/UI/UIconButton.vue'
 import { groupChatsByDate } from '@/Utils/chat/grouping'
 import { formatTime } from '@/Utils/general/format'
@@ -38,35 +39,30 @@ defineExpose({ focusSearch })
 <template>
   <aside
     v-if="open"
-    class="max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-10 max-md:w-[min(290px,85vw)] max-md:shadow-[8px_0_25px_#211d2922] flex w-[272px] shrink-0 flex-col border-r border-[var(--line)] bg-[var(--sidebar)] px-3.5 pt-5 pb-3"
+    class="max-md:absolute max-md:inset-y-0 max-md:left-0 max-md:z-20 max-md:w-[min(280px,85vw)] max-md:shadow-floating flex w-[256px] shrink-0 flex-col border-r border-border bg-sidebar px-3 pt-3.5 pb-2.5"
   >
-    <div class="mb-5 flex h-8 items-center gap-2.5 px-1">
+    <div class="mb-3.5 flex h-8 items-center gap-2 px-1">
       <div
-        class="grid h-7 w-7 place-items-center rounded-[8px_8px_8px_3px] bg-[var(--accent)] font-[family-name:var(--display)] text-[19px] font-extrabold leading-none text-white"
+        class="grid size-6 place-items-center rounded-control bg-primary text-sm font-bold leading-none text-white"
       >
         f
       </div>
-      <span class="font-[family-name:var(--display)] text-[18px] font-extrabold tracking-[-0.6px] leading-none text-[var(--ink)]">
+      <span class="text-base font-bold tracking-tight text-foreground">
         fabely
       </span>
-      <UIconButton aria-label="Close sidebar" class="ml-auto text-[22px]" @click="emit('close')">
-        ‹
+      <UIconButton aria-label="Close sidebar" class="ml-auto" @click="emit('close')">
+        <span class="material-icons text-[18px]">chevron_left</span>
       </UIconButton>
     </div>
 
-    <button
-      type="button"
-      class="mb-3 flex h-[38px] cursor-pointer items-center gap-2 rounded-lg border border-[var(--line)] bg-[var(--surface)] px-3 text-[12.5px] font-semibold text-[var(--ink)] hover:border-[var(--accent)] hover:bg-[var(--accent-soft)]"
-      @click="emit('newChat')"
-    >
-      <span class="text-[18px] leading-none text-[var(--accent)]">＋</span>
-      <span>New chat</span>
-      <kbd
-        class="ml-auto rounded border border-[var(--line)] bg-[var(--canvas)] px-1.5 py-0.5 font-[family-name:var(--mono)] text-[10px] font-normal text-[var(--muted)]"
-      >
-        ⌘ K
-      </kbd>
-    </button>
+    <UButton mode="primary" icon="add" class="mb-2.5 w-full" @click="emit('newChat')">
+      <span class="flex w-full items-center justify-between gap-2">
+        <span>New chat</span>
+        <kbd class="rounded bg-white/20 px-1.5 py-0.5 font-[family-name:var(--mono)] text-[9.5px] leading-none">
+          ⌘K
+        </kbd>
+      </span>
+    </UButton>
 
     <CompChatSearch
       ref="searchBoxRef"
@@ -74,9 +70,9 @@ defineExpose({ focusSearch })
       @update:model-value="emit('update:search', $event)"
     />
 
-    <div class="mx-1.5 mt-5 mb-2 flex items-center gap-1.5 text-[10.5px] font-bold tracking-[0.06em] uppercase text-[var(--muted)]">
+    <div class="mx-1 mt-4 mb-1.5 flex items-center gap-1.5 text-[10.5px] font-semibold tracking-wider uppercase text-muted">
       <span>History</span>
-      <span class="rounded bg-[color-mix(in_srgb,var(--ink)_7%,transparent)] px-1.5 py-0.5 font-[family-name:var(--mono)] text-[10px] tracking-normal">
+      <span class="rounded bg-secondary px-1.5 py-0.5 font-[family-name:var(--mono)] text-[9.5px] leading-none text-text">
         {{ chats.length }}
       </span>
     </div>
@@ -86,9 +82,9 @@ defineExpose({ focusSearch })
         <section
           v-for="(group, index) in groupedChats"
           :key="group.label"
-          :class="index > 0 ? 'mt-4' : ''"
+          :class="index > 0 ? 'mt-3.5' : ''"
         >
-          <div class="px-2 pb-1 text-[10.5px] font-medium text-[var(--muted)]">{{ group.label }}</div>
+          <div class="px-2 pb-1 text-[10.5px] font-medium text-subtle">{{ group.label }}</div>
           <div
             v-for="chat in group.items"
             :key="chat.id"
@@ -96,85 +92,85 @@ defineExpose({ focusSearch })
           >
             <button
               type="button"
-              class="flex h-[34px] w-full cursor-pointer items-center gap-1.5 rounded-md border-0 bg-transparent px-2 text-left text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-[var(--ink)]"
+              class="flex h-8 w-full cursor-pointer items-center gap-2 rounded-control px-2 text-left transition-colors"
               :class="
                 currentChatId === chat.id
-                  ? 'bg-[var(--surface)] font-medium text-[var(--ink)] shadow-[inset_2px_0_var(--accent)]'
-                  : ''
+                  ? 'bg-primary-light font-medium text-primary-dark'
+                  : 'text-text hover:bg-secondary'
               "
               @click="emit('selectChat', chat)"
             >
-              <span class="flex-1 truncate text-[12px]">{{ chat.title }}</span>
-              <span class="font-[family-name:var(--mono)] text-[10px] text-[var(--muted)] group-hover:opacity-0">
+              <span class="flex-1 truncate text-xs">{{ chat.title }}</span>
+              <span class="font-[family-name:var(--mono)] text-[10px] text-muted group-hover:opacity-0">
                 {{ formatTime(chat.updated_at) }}
               </span>
             </button>
             <div
-              class="absolute top-1 right-1 hidden items-center rounded border border-[var(--line)] bg-[var(--surface)] group-hover:flex"
+              class="absolute top-1 right-1 hidden items-center gap-0.5 rounded-md border border-border bg-surface p-0.5 shadow-panel group-hover:flex"
             >
               <button
                 type="button"
                 aria-label="Rename chat"
                 title="Rename"
-                class="h-6 w-6 cursor-pointer border-0 bg-transparent p-0 text-[14px] text-[var(--muted)] hover:text-[var(--accent)]"
+                class="flex size-5 cursor-pointer items-center justify-center rounded text-muted hover:bg-secondary hover:text-primary"
                 @click.stop="emit('renameChat', chat)"
               >
-                ···
+                <span class="material-icons text-[14px]">edit</span>
               </button>
               <button
                 type="button"
                 aria-label="Delete chat"
                 title="Delete"
-                class="h-6 w-6 cursor-pointer border-0 bg-transparent p-0 text-[15px] text-[var(--muted)] hover:text-[#c24652]"
+                class="flex size-5 cursor-pointer items-center justify-center rounded text-muted hover:bg-secondary hover:text-danger"
                 @click.stop="emit('deleteChat', chat)"
               >
-                ×
+                <span class="material-icons text-[14px]">delete_outline</span>
               </button>
             </div>
           </div>
         </section>
       </template>
-      <div v-else class="px-2 py-4 text-[12px] leading-relaxed text-[var(--muted)]">
+      <div v-else class="px-2 py-3 text-xs leading-relaxed text-muted">
         {{ search ? 'No matching conversations' : 'Your conversations will appear here' }}
       </div>
     </div>
 
-    <div class="border-t border-[var(--line)] pt-2.5">
+    <div class="border-t border-border pt-2">
       <button
         type="button"
-        class="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-[12px] text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-[var(--ink)]"
+        class="flex h-7 w-full cursor-pointer items-center gap-2 rounded-control px-2 text-left text-xs text-muted transition-colors hover:bg-secondary hover:text-text"
         @click="emit('openSettings', 'tools')"
       >
-        <span class="w-4 text-center text-[15px]">◇</span>
+        <span class="material-icons text-[15px]">construction</span>
         <span>Tools</span>
         <span class="ml-auto font-[family-name:var(--mono)] text-[10.5px]">{{ activeToolsCount }} active</span>
       </button>
 
       <button
         type="button"
-        class="flex h-8 w-full cursor-pointer items-center gap-2 rounded-md border-0 bg-transparent px-2 text-left text-[12px] text-[var(--muted)] hover:bg-[color-mix(in_srgb,var(--ink)_6%,transparent)] hover:text-[var(--ink)]"
+        class="flex h-7 w-full cursor-pointer items-center gap-2 rounded-control px-2 text-left text-xs text-muted transition-colors hover:bg-secondary hover:text-text"
         @click="emit('openSettings', 'memory')"
       >
-        <span class="w-4 text-center text-[15px]">◉</span>
+        <span class="material-icons text-[15px]">psychology</span>
         <span>Memory</span>
         <span
-          class="ml-auto mr-1 inline-block h-2 w-2 shrink-0 rounded-full"
-          :class="memoryEnabled ? 'bg-[#3f9465]' : 'bg-[#b5b2bc]'"
+          class="ml-auto mr-1 inline-block size-2 shrink-0 rounded-full"
+          :class="memoryEnabled ? 'bg-emerald-500' : 'bg-subtle'"
         />
       </button>
 
-      <div class="mt-2 flex items-center gap-2.5 border-t border-[var(--line)] px-1 pt-3 pb-0.5">
+      <div class="mt-2 flex items-center gap-2 border-t border-border px-1 pt-2.5 pb-0.5">
         <div
-          class="grid h-7 w-7 place-items-center rounded-lg bg-[var(--accent-soft)] font-[family-name:var(--display)] text-[12px] font-bold text-[var(--accent)]"
+          class="grid size-7 shrink-0 place-items-center rounded-control bg-primary-light text-xs font-bold text-primary-dark"
         >
           F
         </div>
-        <div class="flex flex-1 flex-col">
-          <strong class="text-[11.5px] font-semibold text-[var(--ink)]">My workspace</strong>
-          <span class="text-[10px] text-[var(--muted)]">Private &amp; local</span>
+        <div class="flex min-w-0 flex-1 flex-col">
+          <strong class="truncate text-xs font-semibold text-foreground">My workspace</strong>
+          <span class="truncate text-[10.5px] text-muted">Private &amp; local</span>
         </div>
-        <UIconButton aria-label="Open settings" class="text-[15px]" @click="emit('openSettings', 'provider')">
-          ⚙
+        <UIconButton aria-label="Open settings" @click="emit('openSettings', 'provider')">
+          <span class="material-icons text-[16px]">settings</span>
         </UIconButton>
       </div>
     </div>

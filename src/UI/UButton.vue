@@ -1,37 +1,56 @@
 <script setup lang="ts">
-withDefaults(
+import { computed } from 'vue'
+
+type ButtonMode = 'primary' | 'secondary' | 'outline' | 'ghost' | 'link' | 'danger'
+
+const props = withDefaults(
   defineProps<{
-    variant?: 'primary' | 'secondary' | 'ghost' | 'danger'
-    size?: 'sm' | 'md'
-    type?: 'button' | 'submit'
+    mode?: ButtonMode
+    mini?: boolean
+    icon?: string
     disabled?: boolean
+    type?: 'button' | 'submit' | 'reset'
   }>(),
   {
-    variant: 'secondary',
-    size: 'md',
-    type: 'button',
+    mode: 'primary',
+    mini: false,
+    icon: '',
     disabled: false,
+    type: 'button',
   },
 )
+
+const classes = computed(() => {
+  const base =
+    'inline-flex items-center justify-center gap-1.5 font-medium transition-colors duration-150 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-1 disabled:opacity-50 disabled:pointer-events-none'
+
+  const modes: Record<ButtonMode, string> = {
+    primary: 'bg-primary text-white hover:bg-primary-hover',
+    secondary: 'bg-secondary text-text hover:bg-secondary-hover',
+    outline: 'border border-border-strong bg-transparent text-text hover:bg-secondary',
+    ghost: 'bg-transparent text-text hover:bg-secondary',
+    link: 'bg-transparent text-primary hover:text-primary-dark hover:underline',
+    danger: 'bg-danger text-white hover:brightness-110',
+  }
+
+  const sizes = props.mini ? 'size-7 rounded-control' : 'h-8 px-3 rounded-control text-xs'
+
+  return `${base} ${modes[props.mode]} ${sizes}`
+})
 </script>
 
 <template>
-  <button
-    :type="type"
-    :disabled="disabled"
-    class="inline-flex items-center justify-center gap-1.5 rounded-md font-medium cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-    :class="[
-      size === 'sm' ? 'h-7 px-2.5 text-[11.5px]' : 'h-[32px] px-3.5 text-[12px]',
-      variant === 'primary' &&
-        'border border-[var(--accent)] bg-[var(--accent)] text-white font-semibold hover:brightness-105',
-      variant === 'secondary' &&
-        'border border-[var(--line)] bg-[var(--surface)] text-[var(--ink)] hover:bg-[var(--canvas)]',
-      variant === 'ghost' &&
-        'border border-transparent bg-transparent text-[var(--accent)] hover:underline',
-      variant === 'danger' &&
-        'border border-[#d88d95] bg-[#fff2f3] text-[#a6343e] hover:bg-[#fde4e6]',
-    ]"
-  >
-    <slot />
+  <button :type="type" :disabled="disabled" :class="classes">
+    <span
+      v-if="icon"
+      class="material-icons shrink-0 select-none"
+      :class="mini ? 'text-[10px]' : 'text-[16px]'"
+    >
+      {{ icon }}
+    </span>
+
+    <span v-if="!mini" class="inline-flex min-w-0 flex-1 items-center justify-center">
+      <slot />
+    </span>
   </button>
 </template>

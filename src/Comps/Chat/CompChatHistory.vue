@@ -49,10 +49,10 @@ defineExpose({ scrollToLatest })
     ref="listEl"
     class="thin-scroll w-full max-w-[880px] flex-1 self-center overflow-y-auto px-8 pt-7 pb-6 max-md:px-4 max-md:pt-5 max-md:pb-4"
   >
-    <div class="mb-7 flex items-center gap-3 text-[var(--muted)]">
-      <span class="h-px flex-1 bg-[var(--line)]" />
-      <small class="text-[11px] font-medium">{{ formatConversationDate(chatCreatedAt) }}</small>
-      <span class="h-px flex-1 bg-[var(--line)]" />
+    <div class="mb-7 flex items-center gap-3 text-muted">
+      <span class="h-px flex-1 bg-border" />
+      <small class="text-xs font-medium">{{ formatConversationDate(chatCreatedAt) }}</small>
+      <span class="h-px flex-1 bg-border" />
     </div>
 
     <CompMessage
@@ -68,19 +68,16 @@ defineExpose({ scrollToLatest })
       @preview-attachment="emit('previewAttachment', $event)"
     />
 
-    <div
-      v-if="isThinking"
-      class="mt-1 mb-5 flex items-center gap-2.5 text-[12px] text-[var(--muted)]"
-    >
+    <div v-if="isThinking" class="mt-1 mb-5 flex items-center gap-2 text-xs text-muted">
       <div
-        class="grid h-7 w-7 shrink-0 place-items-center rounded-lg border border-[var(--line)] bg-[var(--accent-soft)] text-[13px] text-[var(--accent)]"
+        class="grid size-7 shrink-0 place-items-center rounded-control border border-border bg-primary-light text-primary"
       >
-        ✳
+        <span class="material-icons text-[15px]">auto_awesome</span>
       </div>
       <span class="flex gap-1">
-        <i class="thinking-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        <i class="thinking-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
-        <i class="thinking-dot h-1.5 w-1.5 rounded-full bg-[var(--accent)]" />
+        <i class="thinking-dot size-1.5 rounded-full bg-primary" />
+        <i class="thinking-dot size-1.5 rounded-full bg-primary" />
+        <i class="thinking-dot size-1.5 rounded-full bg-primary" />
       </span>
       <span>Thinking…</span>
     </div>

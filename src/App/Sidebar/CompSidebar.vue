@@ -76,32 +76,36 @@ defineExpose({ focusSearch })
     @open-settings="emit('openSettings', $event)"
   />
 
-  <UModal :open="Boolean(renamingChat)" title="Rename conversation" @close="renamingChat = null">
-    <div class="p-5">
-      <label class="mb-1.5 block text-[10px] font-semibold text-[var(--muted)]">Title</label>
-      <UInput
-        v-model="renameDraft"
-        placeholder="Conversation title"
-        @keydown.enter.prevent="submitRename"
-      />
-    </div>
+  <UModal
+    :model-value="Boolean(renamingChat)"
+    size="sm"
+    title="Rename conversation"
+    @update:model-value="!$event && (renamingChat = null)"
+  >
+    <UInput
+      v-model="renameDraft"
+      label="Title"
+      placeholder="Conversation title"
+      @keydown.enter.prevent="submitRename"
+    />
     <template #footer>
-      <div class="ml-auto flex gap-2">
-        <UButton variant="secondary" @click="renamingChat = null">Cancel</UButton>
-        <UButton variant="primary" :disabled="!renameDraft.trim()" @click="submitRename">Save</UButton>
-      </div>
+      <UButton mode="secondary" @click="renamingChat = null">Cancel</UButton>
+      <UButton mode="primary" :disabled="!renameDraft.trim()" @click="submitRename">Save</UButton>
     </template>
   </UModal>
 
-  <UModal :open="Boolean(deletingChat)" title="Delete conversation" @close="deletingChat = null">
-    <div class="p-5 text-[11px] leading-relaxed text-[var(--muted)]">
-      Delete <strong class="text-[var(--ink)]">“{{ deletingChat?.title }}”</strong>? This cannot be undone.
-    </div>
+  <UModal
+    :model-value="Boolean(deletingChat)"
+    size="sm"
+    title="Delete conversation"
+    @update:model-value="!$event && (deletingChat = null)"
+  >
+    <p class="text-sm leading-relaxed text-muted">
+      Delete <strong class="text-foreground">“{{ deletingChat?.title }}”</strong>? This cannot be undone.
+    </p>
     <template #footer>
-      <div class="ml-auto flex gap-2">
-        <UButton variant="secondary" @click="deletingChat = null">Cancel</UButton>
-        <UButton variant="danger" @click="confirmDelete">Delete</UButton>
-      </div>
+      <UButton mode="secondary" @click="deletingChat = null">Cancel</UButton>
+      <UButton mode="danger" icon="delete_outline" @click="confirmDelete">Delete</UButton>
     </template>
   </UModal>
 </template>

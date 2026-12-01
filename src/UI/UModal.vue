@@ -1,69 +1,151 @@
 <script setup lang="ts">
-import UIconButton from '@/UI/UIconButton.vue'
+import { computed, onBeforeUnmount, onMounted, watch } from 'vue'
 
-withDefaults(
+type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
+
+const props = withDefaults(
   defineProps<{
-    open: boolean
-    eyebrow?: string
-    title: string
-    wide?: boolean
+    modelValue: boolean
+    title?: string
+    description?: string
+    size?: ModalSize
+    closeable?: boolean
+    closeOnBackdrop?: boolean
+    closeOnEscape?: boolean
   }>(),
   {
-    eyebrow: '',
-    wide: false,
+    title: '',
+    description: '',
+    size: 'md',
+    closeable: true,
+    closeOnBackdrop: true,
+    closeOnEscape: true,
   },
 )
 
 const emit = defineEmits<{
+  'update:modelValue': [value: boolean]
   close: []
+  open: []
 }>()
+
+const sizeClasses: Record<ModalSize, string> = {
+  sm: 'max-w-sm',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+  xl: 'max-w-4xl',
+  full: 'max-w-[calc(100vw-2rem)]',
+}
+
+const modalSize = computed(() => sizeClasses[props.size])
+
+function close() {
+  if (!props.closeable) return
+  emit('update:modelValue', false)
+  emit('close')
+}
+
+function handleBackdropClick(event: MouseEvent) {
+  if (props.closeOnBackdrop && event.target === event.currentTarget) {
+    close()
+  }
+}
+
+function handleKeydown(event: KeyboardEvent) {
+  if (props.modelValue && props.closeOnEscape && event.key === 'Escape') {
+    close()
+  }
+}
+
+watch(
+  () => props.modelValue,
+  (visible, previous) => {
+    if (visible && !previous) {
+      emit('open')
+    }
+  },
+)
+
+onMounted(() => {
+  document.addEventListener('keydown', handleKeydown)
+})
+
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown)
+})
 </script>
 
 <template>
-  <Transition name="overlay">
-    <div
-      v-if="open"
-      class="fixed inset-0 z-20 grid place-items-center bg-[#14121b80] p-3 md:p-6"
-      @click.self="emit('close')"
+  <Teleport to="body">
+    <Transition
+      enter-active-class="transition-opacity duration-100"
+      enter-from-class="opacity-0"
+      enter-to-class="opacity-100"
+      leave-active-class="transition-opacity duration-100"
+      leave-from-class="opacity-100"
+      leave-to-class="opacity-0"
     >
-      <section
-        role="dialog"
-        aria-modal="true"
-        class="flex w-full flex-col overflow-hidden rounded-xl border border-[var(--line)] bg-[var(--surface)] shadow-[0_20px_60px_#14121b40]"
-        :class="wide ? 'max-w-[780px] max-h-[min(670px,95vh)]' : 'max-w-[480px] max-h-[90vh]'"
+      <div
+        v-if="modelValue"
+        class="fixed inset-0 z-100 flex items-center justify-center bg-black/40 p-4 backdrop-blur-[2px]"
+        @mousedown.self="handleBackdropClick"
       >
-        <header
-          class="flex shrink-0 items-center justify-between border-b border-[var(--line)] px-5"
-          :class="wide ? 'h-[62px] md:h-[70px]' : 'h-[56px]'"
+        <Transition
+          appear
+          enter-active-class="transition-opacity duration-100"
+          enter-from-class="opacity-0"
+          enter-to-class="opacity-100"
+          leave-active-class="transition-opacity duration-100"
+          leave-from-class="opacity-100"
+          leave-to-class="opacity-0"
         >
-          <div>
-            <span
-              v-if="eyebrow"
-              class="block text-[10px] font-bold tracking-[0.12em] uppercase text-[var(--muted)]"
+          <section
+            v-if="modelValue"
+            role="dialog"
+            aria-modal="true"
+            :aria-label="title || 'Dialog'"
+            class="flex w-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-2xl"
+            :class="[modalSize, size === 'full' ? 'h-[calc(100vh-2rem)]' : 'max-h-[calc(100vh-2rem)]']"
+          >
+            <header
+              v-if="title || description || $slots.header || closeable"
+              class="flex shrink-0 items-start justify-between gap-4 border-b border-border px-5 py-3.5"
             >
-              {{ eyebrow }}
-            </span>
-            <h2
-              class="m-0 font-[family-name:var(--display)] font-bold tracking-[-0.4px] text-[var(--ink)]"
-              :class="wide ? 'mt-0.5 text-[18px]' : 'text-[15px]'"
+              <div class="min-w-0 flex-1">
+                <slot name="header">
+                  <h2 v-if="title" class="text-lg font-semibold text-foreground">
+                    {{ title }}
+                  </h2>
+                  <p v-if="description" class="mt-1 text-sm text-muted">
+                    {{ description }}
+                  </p>
+                </slot>
+              </div>
+
+              <button
+                v-if="closeable"
+                type="button"
+                aria-label="Close dialog"
+                class="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-control text-muted transition-colors hover:bg-secondary hover:text-foreground"
+                @click="close"
+              >
+                <span class="material-icons text-xl">close</span>
+              </button>
+            </header>
+
+            <div class="thin-scroll min-h-0 flex-1 overflow-y-auto px-5 py-4">
+              <slot />
+            </div>
+
+            <footer
+              v-if="$slots.footer"
+              class="flex shrink-0 items-center justify-end gap-2 border-t border-border bg-background px-5 py-3"
             >
-              {{ title }}
-            </h2>
-          </div>
-          <UIconButton aria-label="Close modal" class="text-[22px]" @click="emit('close')">×</UIconButton>
-        </header>
-
-        <div class="flex min-h-0 flex-1 flex-col overflow-hidden">
-          <slot />
-        </div>
-
-        <footer
-          v-if="$slots.footer"
-          class="flex min-h-[56px] shrink-0 items-center gap-2 border-t border-[var(--line)] px-5"
-        >
-          <slot name="footer" />
-        </footer>
-      </section>
-    </div>
-  </Transition>
+              <slot name="footer" />
+            </footer>
+          </section>
+        </Transition>
+      </div>
+    </Transition>
+  </Teleport>
 </template>
